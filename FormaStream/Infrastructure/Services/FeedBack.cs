@@ -28,7 +28,7 @@ public class FeedBack : IFeedBack
         {
             var credPath = "token.json"; // Файл для хранения ключа доступа
             credential = GoogleWebAuthorizationBroker.AuthorizeAsync(
-                GoogleClientSecrets.Load(stream).Secrets,
+                GoogleClientSecrets.FromStream(stream).Secrets,
                 new[] { DriveService.Scope.DriveFile }, // Только для созданных приложением файлов
                 "user",
                 CancellationToken.None,

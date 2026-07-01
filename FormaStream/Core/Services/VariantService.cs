@@ -4,76 +4,75 @@ using System.Linq;
 using FormaStream.Core.Interfaces;
 using FormaStream.Core.Models;
 
-namespace FormaStream.Core.Services
+namespace FormaStream.Core.Services;
+
+public class VariantService : IVariantService
 {
-    public class VariantService : IVariantService
+    private static List<Variant> GroupByVariant(List<FileItem> files)
     {
-        private List<Variant> GroupByVariant(List<FileItem> files)
-        {
-            if (files.Count == 0)
-                return [];
+        if (files.Count == 0)
+            return [];
 
-            var grouped = files
-                .Where(f => !string.IsNullOrEmpty(f.VariantNumber) && f.VariantNumber != "N_A")
-                .GroupBy(f => new
-                {
-                    Article = f.VariantNumber,
-                    f.OrderNumber,
-                    ClientName = f.ClientNameTranslit,
-                    f.PolymerType
-                })
-                .ToList();
-
-            var result = new List<Variant>();
-
-            foreach (var group in grouped)
+        var grouped = files
+            .Where(f => !string.IsNullOrEmpty(f.VariantNumber) && f.VariantNumber != "N_A")
+            .GroupBy(f => new
             {
-                var firstFile = group.First();
+                f.VariantNumber,
+                f.OrderNumber,
+                f.ClientName,
+                f.PolymerType
+            })
+            .ToList();
 
-                var variant = new Variant
-                (
-                    variantNumber: firstFile.VariantNumber,
-                    orderNumber: firstFile.OrderNumber,
-                    clientNameTranslit: firstFile.ClientNameTranslit,
-                    polymerType: firstFile.PolymerType,
-                    forMachine: firstFile.ForMachine,
-                    variantPath: Path.GetFullPath(firstFile.Filename),
-                    files: group.ToList(),
-                    separation: group.Select(f => f.Separation).ToList()
-                );
+        var result = new List<Variant>();
 
-                result.Add(variant);
-            }
+        foreach (var group in grouped)
+        {
+            var firstFile = group.First();
 
-            return result;
+            var variant = new Variant
+            (
+                variantNumber: firstFile.VariantNumber,
+                orderNumber: firstFile.OrderNumber,
+                clientNameTranslit: firstFile.ClientNameTranslit,
+                polymerType: firstFile.PolymerType,
+                forMachine: firstFile.ForMachine,
+                variantPath: Path.GetFullPath(firstFile.Filename),
+                files: group.ToList(),
+                separation: group.Select(f => f.Separation).ToList()
+            );
+
+            result.Add(variant);
         }
 
-        public List<Variant> CreateVariants(List<FileItem> files)
+        return result;
+    }
+
+    public List<Variant> CreateVariants(List<FileItem> files)
+    {
+        List<Variant> groups = GroupByVariant(files);
+
+        foreach (var group in groups)
         {
-            List<Variant> groups = GroupByVariant(files);
+            var namesInGroup = group.Files.Select(f => Path.GetFileNameWithoutExtension(f.Filename)).ToList();
 
-            foreach (var group in groups)
+            //вычисляем Separation для всей группы
+            var separationsMap = SeparationAnalysisHelper.ExtractSeparations(namesInGroup);
+
+            group.Separation = separationsMap.Values.ToList();
+
+            //присваиваем вычисленный Separation каждому файлу в объекте
+            foreach (var file in group.Files)
             {
-                var namesInGroup = group.Files.Select(f => Path.GetFileNameWithoutExtension(f.Filename)).ToList();
+                var cleanName = Path.GetFileNameWithoutExtension(file.Filename);
 
-                //вычисляем Separation для всей группы
-                var separationsMap = SeparationAnalysisHelper.ExtractSeparations(namesInGroup);
-
-                group.Separation = separationsMap.Values.ToList();
-
-                //присваиваем вычисленный Separation каждому файлу в объекте
-                foreach (var file in group.Files)
+                if (separationsMap.TryGetValue(cleanName, out var value))
                 {
-                    var cleanName = Path.GetFileNameWithoutExtension(file.Filename);
-
-                    if (separationsMap.TryGetValue(cleanName, out var value))
-                    {
-                        file.Separation = value;
-                    }
+                    file.Separation = value;
                 }
             }
-
-            return groups;
         }
+
+        return groups;
     }
 }
