@@ -70,6 +70,10 @@
             <DependentUpon>Silksreen.axaml</DependentUpon>
             <SubType>Code</SubType>
         </Compile>
+        <Compile Update="Shell\Views\FolderBrowserViewOLD.cs.txt">
+          <DependentUpon>FolderBrowserViewOLD.txt</DependentUpon>
+          <SubType>Code</SubType>
+        </Compile>
     </ItemGroup>
 
     <ItemGroup>
@@ -78,5 +82,11 @@
 
     <ItemGroup>
         <EmbeddedResource Include="Infrastructure\Migrations\*.sql" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AvaloniaXaml Include="Shell\Views\FolderBrowserViewOLD.txt">
+        <SubType>Designer</SubType>
+      </AvaloniaXaml>
     </ItemGroup>
 </Project>

@@ -8,14 +8,15 @@
              x:Class="FormaStream.Shell.Views.FolderBrowserView"
              x:DataType="viewModels:FolderBrowserViewModel">
 
-
     <Design.DataContext>
         <viewModels:FolderBrowserViewModel />
     </Design.DataContext>
     
-    
     <!-- TreeView с файлами -->
     <TreeView Margin="10, 24"
+              SelectionMode="Single"
+              DragDrop.DragOver = "TreeView_DragOver"
+              DragDrop.Drop = "TreeView_Drop"
               ItemsSource="{Binding TreeNodes}"
               SelectedItem="{Binding SelectedNode}">
 
@@ -78,7 +79,6 @@
                         <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" Height="12"
                                    HorizontalAlignment="Right" />
                     </Border>
-
                 </Grid>
             </TreeDataTemplate>
 

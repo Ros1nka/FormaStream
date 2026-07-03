@@ -1,6 +1,7 @@
-using System.Collections.Generic;
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using FormaStream.Shell.ViewModels;
 using FormaStream.Shell.ViewModels.TreeNodes;
 
@@ -63,4 +64,37 @@ public partial class FolderBrowserView : UserControl
     }
     
 
+    private void TreeView_Drop(object? sender, DragEventArgs e)
+    {
+        // Получаем файлы через DataTransfer (не Data!)
+        var files = e.DataTransfer.GetFiles();
+    
+        if (files != null)
+        {
+            foreach (var file in files.OfType<IStorageFile>())
+            {
+                Debug.WriteLine($"Принят файл: {file.Name}");
+                Debug.WriteLine($"Путь: {file.Path.LocalPath}");
+            }
+        }
+    
+        e.Handled = true;
+    }
+    
+    private void TreeView_DragOver(object? sender, DragEventArgs e)
+    {
+        // Проверяем, есть ли файлы в DataTransfer
+        var dataFormats = e.DataTransfer.GetDataFormats();
+    
+        if (dataFormats.Contains(DataFormats.Files))
+        {
+            e.DragEffects = DragDropEffects.Copy;
+        }
+        else
+        {
+            e.DragEffects = DragDropEffects.None;
+        }
+    
+        e.Handled = true;
+    }
 }
